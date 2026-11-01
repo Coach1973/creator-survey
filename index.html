@@ -366,7 +366,7 @@ footer b{color:#fff}
       <li><a href="#agenda">30 分鐘</a></li>
       <li><a href="#demos">七個示範</a></li>
       <li><a href="#garden">技能園區</a></li>
-      <li class="keep"><a class="cta" href="#pain">我要投票</a></li>
+      <li class="keep"><a class="cta" href="#ask">我要提問</a></li>
     </ul>
   </div>
 </nav>
@@ -388,6 +388,7 @@ footer b{color:#fff}
       </div>
       <div class="stats">
         <div class="stat"><b id="sVotes">0</b><span>現場票數</span></div>
+        <div class="stat"><b id="sQs">0</b><span>現場提問</span></div>
         <div class="stat"><b id="sSkills">0</b><span>園區技能</span></div>
         <div class="stat"><b>30</b><span>分鐘．7 個示範</span></div>
       </div>
@@ -454,7 +455,7 @@ footer b{color:#fff}
         <h3>我最想得到的是⋯</h3>
         <p class="hint">每人一票，選好後請按下方「送出我的投票」，才會計入統計；之後想改，改選後再送出一次即可。</p>
         <div class="opts" id="abilityOpts"></div>
-        <form class="addopt" id="addOpt" data-works-form="creator-survey">
+        <form class="addopt" id="addOpt">
           <input name="extra1" id="addOptInput" maxlength="30" placeholder="其他：自己輸入你想學的" aria-label="自己輸入選項">
           <button type="submit">新增這個選項</button>
         </form>
@@ -545,7 +546,7 @@ footer b{color:#fff}
         <p class="why">你不用會唱、不用會作曲。給它一個主題、一種曲風，一分鐘後就有一首完整的歌。</p>
         <div class="box">
           <h4>丟一個關鍵字給今天這首歌</h4>
-          <form class="inline-form" id="wordForm" data-works-form="creator-survey">
+          <form class="inline-form" id="wordForm">
             <input name="extra1" id="wordInput" maxlength="12" placeholder="例如：被看見、台中、勇氣" aria-label="歌曲關鍵字">
             <button type="submit">丟進歌裡</button>
           </form>
@@ -676,7 +677,7 @@ footer b{color:#fff}
       </div>
     </div>
     <div class="garden">
-      <form class="form" id="skillForm" data-works-form="creator-survey">
+      <form class="form" id="skillForm">
         <label for="skName">技能名稱</label>
         <input name="extra1" id="skName" maxlength="30" required placeholder="例如：三秒抓住目光的開場">
         <label for="skKind">類型</label>
@@ -696,6 +697,56 @@ footer b{color:#fff}
         </div>
         <div class="skills" id="skillList"></div>
       </div>
+    </div>
+  </div>
+</section>
+
+<section id="ask" class="dark">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="num">06</div>
+      <div>
+        <div class="kicker">LIVE Q&amp;A</div>
+        <h2>不用舉手，<span class="r">也不用寫名字</span></h2>
+        <p class="sub">最想問卻最難開口的那一題，往往才是真正卡住你的那一題。丟上來，按讚多的先回答。</p>
+      </div>
+    </div>
+    <figure class="fig ar-169" data-img="IMG-014" data-label="貼滿便利貼的提問牆" style="margin-bottom:40px;max-height:420px;aspect-ratio:auto;height:min(42vw,420px)">
+      <img alt="貼滿空白便利貼的牆">
+      <figcaption>最難開口的那一題，往往最重要。</figcaption>
+    </figure>
+    <div class="qa">
+      <form class="form" id="qForm">
+        <label for="qTopic">跟哪一類有關？</label>
+        <select name="item" id="qTopic"><option>AI 工具</option><option>流量經營</option><option>鏡頭直播</option><option>個人品牌</option><option>變現接案</option><option>媒體曝光</option><option>其他</option></select>
+        <label for="qBody">你的問題</label>
+        <textarea name="message" id="qBody" maxlength="200" required placeholder="例如：我完全不會用電腦，也能用 AI 做出作品嗎？"></textarea>
+        <label for="qName">暱稱（可留空）</label>
+        <input name="extra1" id="qName" maxlength="16" placeholder="匿名會員">
+        <button class="btn" type="submit">送出提問</button>
+      </form>
+      <div>
+        <div class="chips" id="qSort" style="margin-bottom:18px">
+          <button class="chip on" data-s="hot" type="button">熱門</button>
+          <button class="chip" data-s="new" type="button">最新</button>
+        </div>
+        <div class="qlist" id="qList"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:96px">
+      <div class="sec-head">
+        <div class="num">07</div>
+        <div>
+          <div class="kicker">TAKEAWAYS</div>
+          <h2>到現在為止，<span class="r">你的收穫是什麼？</span></h2>
+        </div>
+      </div>
+      <form class="inline-form" id="echoForm" style="margin-bottom:28px">
+        <input name="extra1" id="echoInput" maxlength="80" placeholder="例如：原來說話就能變成作品" aria-label="我的收穫" style="background:#111;border-color:#3A3732;color:#fff">
+        <button type="submit">貼上收穫牆</button>
+      </form>
+      <div class="echo-wall" id="echoWall"></div>
     </div>
   </div>
 </section>
@@ -758,6 +809,7 @@ async function api(path, body){
 async function refresh(){
   if(API_BASE){ try{ S = Object.assign(S, await api('/state?event='+EVENT_ID), {_err:false}); }catch(e){ S._err = true; } }
   else loadLocal();
+  if(S.skills) S.skills = S.skills.filter(x=>x.id!=='seed3');
   renderAll();
 }
 /* 連線模式：以「這個瀏覽器目前勾了什麼」整份送給伺服器，伺服器自己算票（冪等，不會因為重送、重置而對不上） */
@@ -841,12 +893,12 @@ const AGENDA = [
   {m:4,n:'主題 04．一直說話就能變現',href:'#d4'},
   {m:3,n:'示範 05．技能收集園區',href:'#d5'},
   {m:3,n:'推薦 06．TAVA AI 免費註冊',href:'#d6'},
-  {m:4,n:'壓軸 07．NotebookLM 演講變簡報',href:'#d7'}
+  {m:4,n:'壓軸 07．NotebookLM 演講變簡報',href:'#d7'},
+  {m:1,n:'收尾．提問與收穫牆',href:'#ask'}
 ];
 const SEED_SKILLS = [
   {id:'seed1',name:'回答前先問我 5 個問題',kind:'AI 指令',use:'讓 AI 先搞懂你，再給答案，品質直接翻倍',how:'我要請你幫我＿＿＿。在你開始回答之前，請先問我 5 個你需要知道的問題，一次問一題，等我全部回答完再開始。',by:'大樹教練',likes:0,ts:Date.now()-3600e3},
   {id:'seed2',name:'一段話拆成一週內容',kind:'AI 指令',use:'把一段口說內容，變成 5 篇貼文＋3 支短影音腳本',how:'以下是我口說的逐字稿。請保留我的語氣，拆成：5 篇 Facebook 貼文（每篇有吸睛開頭），3 支 30 秒短影音腳本（前 3 秒要有鉤子），並各給 3 個標題選項。\n\n【貼上逐字稿】',by:'大樹教練',likes:0,ts:Date.now()-3000e3},
-  {id:'seed3',name:'AI 特助心法',kind:'AI 指令',use:'讓任何 AI 變成懂你的頂級特助',how:'打開 https://coach1973.github.io/ai-go/ ，把心法貼給你的 AI，說「我們開始對話」。',by:'大樹教練',likes:0,ts:Date.now()-2400e3}
 ];
 
 /* ---------- render: pains ---------- */
@@ -1014,12 +1066,38 @@ $('#skillForm').addEventListener('submit',e=>{
   renderSkills(); renderStats(); toast('技能種下去了 🌱');
 });
 
+/* ---------- questions & echoes ---------- */
+let qSort='hot';
+function renderQs(){
+  const v=ME.get('qvotes',[]);
+  const list=[...S.questions].sort((a,b)=> qSort==='hot' ? (a.answered-b.answered)||(b.votes-a.votes)||(b.ts-a.ts) : b.ts-a.ts);
+  $('#qList').innerHTML = list.length ? list.map(q=>`
+    <div class="q ${q.answered?'answered':''}">
+      <button type="button" class="vote ${v.includes(q.id)?'on':''}" data-q="${q.id}" aria-label="按讚"><b>${q.votes||0}</b><span>讚</span></button>
+      <div><div class="body">${esc(q.body)}</div><div class="m"><em>${esc(q.topic)}</em><span>${esc(q.name||'匿名會員')}</span><span>${ago(q.ts)}</span>${q.answered?'<span>✓ 已回答</span>':''}</div></div>
+    </div>`).join('') : '<p style="color:#B9B2A4">還沒有提問。第一個開口的人最勇敢。</p>';
+}
+$('#qSort').addEventListener('click',e=>{ const b=e.target.closest('[data-s]'); if(!b) return; qSort=b.dataset.s; [...$('#qSort').children].forEach(x=>x.classList.toggle('on',x===b)); renderQs(); });
+$('#qList').addEventListener('click',e=>{ const b=e.target.closest('[data-q]'); if(!b) return; const id=b.dataset.q; const v=ME.get('qvotes',[]); const on=v.includes(id);
+  const q=S.questions.find(x=>x.id===id); q.votes=Math.max(0,(q.votes||0)+(on?-1:1)); ME.set('qvotes',on?v.filter(x=>x!==id):[...v,id]);
+  if(API_BASE) api('/questions/'+id+'/vote',{delta:on?-1:1}); else LS.set('questions',S.questions); renderQs(); });
+$('#qForm').addEventListener('submit',e=>{ e.preventDefault();
+  const q={id:uid(),topic:$('#qTopic').value,body:$('#qBody').value.trim(),name:$('#qName').value.trim(),votes:0,answered:false,ts:Date.now()};
+  if(!q.body) return; S.questions.push(q); if(API_BASE) api('/questions',q); else LS.set('questions',S.questions);
+  e.target.reset(); qSort='new'; [...$('#qSort').children].forEach(x=>x.classList.toggle('on',x.dataset.s==='new')); renderQs(); renderStats(); toast('提問已送出！'); });
+function renderEchoes(){
+  $('#echoWall').innerHTML = S.echoes.length ? [...S.echoes].sort((a,b)=>b.ts-a.ts).map(x=>`<div class="echo">${esc(x.body)}<small>${ago(x.ts)}</small></div>`).join('') : '<p style="color:#B9B2A4">聽完之後，留一句話給今天的自己。</p>';
+}
+$('#echoForm').addEventListener('submit',e=>{ e.preventDefault(); const v=$('#echoInput').value.trim(); if(!v) return;
+  const x={id:uid(),body:v,ts:Date.now()}; S.echoes.push(x); if(API_BASE) api('/echoes',x); else LS.set('echoes',S.echoes);
+  $('#echoInput').value=''; renderEchoes(); toast('謝謝你的回饋 ❤'); });
+
 /* ---------- misc ---------- */
 function renderStats(){
   const c=S.polls.ability||{}; $('#sVotes').textContent=Object.values(c).reduce((a,b)=>a+b,0)+Object.values(S.polls.level||{}).reduce((a,b)=>a+b,0);
-  $('#sSkills').textContent=S.skills.length;
+  $('#sQs').textContent=S.questions.length; $('#sSkills').textContent=S.skills.length;
 }
-function renderAll(){ renderSubmits(); renderPains(); renderPolls(); renderWords(); renderSkills(); renderStats(); }
+function renderAll(){ renderSubmits(); renderPains(); renderPolls(); renderWords(); renderSkills(); renderQs(); renderEchoes(); renderStats(); }
 async function copyText(t){ try{ await navigator.clipboard.writeText(t); }catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } toast('已複製'); }
 
 
@@ -1052,6 +1130,5 @@ if(API_BASE){ $('#modeTag').textContent='連線模式．多人即時'; $('#modeT
 else { bc && (bc.onmessage=()=>refresh()); window.addEventListener('storage',e=>{ if(e.key&&e.key.startsWith(NS)) refresh(); }); }
 renderPainFilter(); refresh(); tick(); renderTimeline();
 </script>
-<script src="/static/works-form.js" defer></script>
 </body>
 </html>
